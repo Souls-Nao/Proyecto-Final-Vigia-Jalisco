@@ -82,7 +82,7 @@
 - Cada integrante sube sus archivos desde la página de GitHub, arrastrándolos (*Add file → Upload files*), en lugar de usar comandos de Git. Motivo: nadie tiene que instalar ni aprender Git para subir su parte. Johan mantiene la copia local con `git pull`.
 
 - **Nuevo calendario:** el jueves 19 de noviembre el proyecto se presenta como sprint, con el 70 % terminado, y el jueves 26 de noviembre es la entrega final. Las cinco fases se reorganizan en dos sprints (`BACKLOG.md` y `ROADMAP.md`, versión 3). Sprint 1: datos, clasificación por reglas y plan de ataque (73 de 105 puntos). Sprint 2: evaluación, bosque aleatorio, clima y cierre (32 puntos). Motivo: para el 70 % conviene mostrar las dos funciones de la herramienta funcionando de punta a punta; la evaluación se hace después sobre algo que ya existe.
-- **Repositorio y tablero:** se creó el repositorio público `Souls-Nao/vigia-jalisco` y un tablero de GitHub Projects con la misma estructura que el del proyecto de Huffman (columnas Backlog, Por hacer, En progreso, En revision y Terminado; campos Sprint, Puntos y OP). Cada tarea del backlog es una tarjeta: 43 en total.
+- **Repositorio:** el equipo sube su trabajo al repositorio público `Souls-Nao/Proyecto-Final-Vigia-Jalisco`. Antes se había creado otro, `Souls-Nao/Proyecto-Final-Vigia-Jalisco`, que ya no se usa, con un tablero de GitHub Projects con la misma estructura que el del proyecto de Huffman (columnas Backlog, Por hacer, En progreso, En revision y Terminado; campos Sprint, Puntos y OP). Cada tarea del backlog es una tarjeta: 43 en total.
 - Los puntos de cada tarea son una estimación del equipo (1, 2, 3 o 5); sirven para medir el 70 %, no son una medida exacta.
 
 **Observaciones para no olvidar**
@@ -126,6 +126,68 @@
 - Referencias formales de las cifras del planteamiento.
 
 **Próximos días (Sprint 1):** lunes 16, página “Probar”, bases y rutas de la región piloto, y `plan.js` con voraz y más cercana; martes 17, húngaro y página “Plan de ataque”; miércoles 18, revisión completa y presentación.
+
+---
+
+### Lunes 16 y martes 17 nov · Plan de ataque (Sprint 1)
+
+**Hecho**
+- Bases, rutas y tiempos de la región piloto (script 06): 570 rutas por camino, de 6 bases a los 95 incendios reales de 2024 y 2025.
+- Reparto de brigadas con los tres métodos (húngaro, voraz y más cercana) en `web/js/plan.js` y, el mismo, en `scripts/plan_ataque.py`.
+- 40 escenarios reales: días con 2 o más incendios activos a la vez en la región piloto.
+- Sitio: páginas “Probar clasificación” y “Plan de ataque” (escenario, brigadas disponibles, método, rutas, tablas y métricas).
+- Documentos: `docs/05_modelo_de_decision.md` versión 2 y guion de la presentación del sprint.
+
+**Decisiones (qué y por qué)**
+- **Bases hipotéticas.** Seis bases en el centro de localidades reales (Tala, El Arenal, La Venta del Astillero, Zapopan, Tlajomulco y Guadalajara), con 12 brigadas terrestres y 3 unidades con motobomba. Motivo: no se encontró una fuente pública con la ubicación real de las bases. Es el plan B previsto y se declara como supuesto.
+- **Tabla de respuesta** (1, 2, 3 y 4 brigadas; motobomba desde el nivel alto; apoyo aéreo recomendado en el crítico) y **peso de cada nivel** (1, 2, 4 y 8). Motivo: supuesto del equipo; no se pudo validar con un brigadista.
+- **Velocidades por tipo de camino** (de 20 km/h en brechas a 90 km/h en autopistas) cuando OpenStreetMap no trae el límite. Motivo: supuesto del equipo, sin tráfico.
+- **Se incluyen las brechas** en la red de caminos. Motivo: son el acceso al bosque.
+- **El script 06 prueba varios servidores de OpenStreetMap.** Motivo: el principal estaba saturado el 13 de noviembre.
+- **Los números de las reglas se copian al sitio en `web/datos/reglas.json`** (lo hace el script 07 desde `config.py`). Motivo: que Python y el navegador usen siempre los mismos números.
+- **En el húngaro, dejar un lugar sin brigada cuesta 1,000 minutos por el peso del nivel.** Motivo: es más que cualquier tiempo real (el mayor es de 113 minutos), así que siempre conviene mandar una brigada real; y al multiplicarse por el peso, lo último que se deja sin cubrir son los incendios graves.
+- **Archivos fuera de la lista original:** `scripts/plan_ataque.py` (el reparto en Python, para las pruebas y la evaluación) y `web/js/pagina_plan.js` (la página, separada del reparto para poder probar el reparto solo).
+
+**Métricas / evidencia**
+- El húngaro de `plan.js` se comparó contra probar todas las combinaciones en 300 tablas al azar: siempre da el óptimo. En Python lo resuelve SciPy y da el mismo resultado en el caso de prueba.
+- Caso hecho a mano (4 brigadas, 3 incendios): tiempo ponderado de 92 con el húngaro contra 200 con el voraz.
+- En los 40 escenarios reales, con las 15 brigadas: tiempo ponderado promedio de 1,142 con el húngaro y 1,164 con el voraz (2 % menos); demanda cubierta de 98 % con los dos. La más cercana cubre el 42 % porque manda una sola brigada por incendio.
+- En 5 de los 40 escenarios las 12 brigadas terrestres no alcanzan.
+- El navegador reparte en menos de 2 milisegundos.
+
+**Pendiente / bloqueos**
+- **El húngaro mejora poco al voraz en los días reales** (2 %). Con pocas brigadas e incendios, los dos llegan casi al mismo reparto. Hay que decirlo así y medirlo con escenarios más grandes en el Sprint 2.
+- **Cuando no alcanzan las brigadas, un incendio alto puede quedar sin ninguna** mientras otro recibe las tres que pidió (pasa el 2 de mayo de 2024). Decidir en equipo si la primera brigada de cada incendio debe pesar más.
+- Comparación lado a lado de los tres métodos en la página (miércoles 18).
+- Activar GitHub Pages e invitar a los colaboradores.
+
+**Próximos días:** miércoles 18, comparación de métodos en pantalla, revisión completa del sitio y presentación; jueves 19, revisión del Sprint 1.
+
+---
+
+### Miércoles 18 nov · Checkpoint 1 de Análisis de Algoritmos
+
+**Hecho**
+- Documento del Checkpoint 1 (`entregables/checkpoint-1/checkpoint_1.md`): problema y relevancia, equipo, cómo llegamos a la solución, FODA, backlog desde el primer día, algoritmo base con su complejidad, pruebas y la herramienta funcionando.
+- `scripts/medir_agrupamiento.py`: mide el agrupamiento y las reglas con muestras de los datos reales y escribe `reportes/tiempos_agrupamiento.csv`.
+- `docs/guia_de_funcionamiento.md`: explica cada archivo, siguiendo un incendio real desde el texto del satélite hasta el mapa. Es para que todo el equipo entienda la herramienta.
+- `scripts/plan_ataque.py` ya se puede correr solo y `scripts/medir_tiempos.py` mide las tres estrategias de reparto. Son avance para el Checkpoint 2.
+- Presentación del checkpoint (16 diapositivas) y presentación visual para el equipo (22).
+
+**Decisiones (qué y por qué)**
+- **El Checkpoint 1 se presenta solo con lo entregado hasta el domingo 15.** Decisión del equipo: el checkpoint es el inicio del proyecto en el curso.
+- **Algoritmo base: el agrupamiento con DBSCAN más la clasificación por reglas.** Motivo: es la primera solución completa y ejecutable del problema, de los puntos de calor a incendios clasificados.
+- **El reparto de brigadas es la etapa 2** y se presenta en el Checkpoint 2, con tres estrategias: la más cercana, voraz y óptima (húngaro).
+- **El backlog del checkpoint no menciona porcentajes de avance**: solo lo hecho, lo que se busca y lo que falta.
+- **La complejidad se mide con muestras de los datos reales**, del doble de tamaño cada vez, en lugar de datos inventados.
+
+**Métricas / evidencia**
+- DBSCAN: al duplicar los puntos, el tiempo se multiplica por 2.3 (de 129.6 a 299.8 ms entre 22,331 y 44,662 puntos): crece como n^1.21, un poco arriba de n log n y muy lejos de n². Queda arriba de n log n porque las muestras más grandes son más densas: los vecinos por punto pasan de 0.5 a 7.9.
+- Reglas: al duplicar los candidatos, el tiempo se multiplica por 2.0 (de 214.9 a 436.3 ms): lineal.
+
+**Pendiente / bloqueos**
+- Activar GitHub Pages para que funcione el enlace del sitio.
+- Checkpoint 2: rutas, las tres estrategias de reparto y la comparación preliminar.
 
 ---
 
