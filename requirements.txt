@@ -7,3 +7,4 @@ osmnx
 networkx
 scipy
 requests
+matplotlib
