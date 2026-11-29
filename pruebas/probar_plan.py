@@ -29,8 +29,8 @@ TIEMPOS = {"I1": {"B1": 10, "B2": 12}, "I2": {"B1": 11, "B2": 40}, "I3": {"B1": 
 
 
 def resumen(plan):
-    """Convierte las asignaciones en textos como "BR1>I1:10" para compararlas fácil."""
-    return " ".join(f"{a['brigada']}>{a['incendio']}:{a['minutos']}" for a in plan["asignaciones"])
+    """Convierte las asignaciones en textos como "BR1>I1:10", ordenados por brigada, para compararlas fácil."""
+    return " ".join(sorted(f"{a['brigada']}>{a['incendio']}:{a['minutos']}" for a in plan["asignaciones"]))
 
 
 def probar_orden():
@@ -63,7 +63,7 @@ def probar_motobomba_y_apoyo_aereo():
     brigadas = BRIGADAS + [{"id": "BR5", "base": "B2", "tipo": "motobomba"}]
     plan = plan_ataque.generar_plan(incendios, brigadas, BASES, {"I4": {"B1": 30, "B2": 8}}, metodo="voraz")
     # Primero llegan las dos de B2 (8 min), luego las dos de B1 (30 min) y la motobomba de B2.
-    assert resumen(plan) == "BR3>I4:8 BR4>I4:8 BR1>I4:30 BR2>I4:30 BR5>I4:8", resumen(plan)
+    assert resumen(plan) == "BR1>I4:30 BR2>I4:30 BR3>I4:8 BR4>I4:8 BR5>I4:8", resumen(plan)
     assert plan["recomendar_apoyo_aereo"] == ["I4"] and plan["sin_motobomba"] == []
     # Sin la unidad con motobomba, el plan avisa que falta.
     plan = plan_ataque.generar_plan(incendios, BRIGADAS, BASES, {"I4": {"B1": 30, "B2": 8}}, metodo="voraz")
@@ -71,10 +71,41 @@ def probar_motobomba_y_apoyo_aereo():
     print("Motobomba y apoyo aéreo: correcto")
 
 
+def probar_hungaro():
+    """El húngaro cruza las brigadas: las de B1 van a I2 (11 min) y las de B2 a I1 (12 min)."""
+    # I3, el de menor nivel, se queda sin brigada. Cálculo a mano del tiempo ponderado (medio pesa 2):
+    #   húngaro: 2×(11+11) + 2×(12+12) = 92        voraz: 2×(10+10) + 2×(40+40) = 200
+    plan = plan_ataque.generar_plan(INCENDIOS, BRIGADAS, BASES, TIEMPOS, metodo="hungaro")
+    assert resumen(plan) == "BR1>I2:11 BR2>I2:11 BR3>I1:12 BR4>I1:12", resumen(plan)
+    assert plan["brigadas_faltantes"] == {"I1": 0, "I2": 0, "I3": 1}, plan["brigadas_faltantes"]
+    assert plan_ataque.metricas_del_plan(plan, INCENDIOS)["tiempo_ponderado"] == 92
+    print("Método húngaro: correcto")
+
+
+def probar_metricas():
+    """Las métricas del caso, calculadas a mano."""
+    voraz = plan_ataque.generar_plan(INCENDIOS, BRIGADAS, BASES, TIEMPOS, metodo="voraz")
+    cercana = plan_ataque.generar_plan(INCENDIOS, BRIGADAS, BASES, TIEMPOS, metodo="cercana")
+    # Se piden 5 brigadas (2 + 2 + 1). El voraz asigna 4 (80 %) y la más cercana 3 (60 %).
+    assert plan_ataque.metricas_del_plan(voraz, INCENDIOS)["tiempo_ponderado"] == 200
+    assert plan_ataque.metricas_del_plan(voraz, INCENDIOS)["demanda_cubierta_pct"] == 80
+    assert plan_ataque.metricas_del_plan(cercana, INCENDIOS)["demanda_cubierta_pct"] == 60
+    # Con brigadas de sobra, el húngaro nunca tarda más que el voraz.
+    muchas = BRIGADAS + [{"id": f"BX{i}", "base": "B1", "tipo": "terrestre"} for i in range(4)]
+    optimo = plan_ataque.generar_plan(INCENDIOS, muchas, BASES, TIEMPOS, metodo="hungaro")
+    voraz = plan_ataque.generar_plan(INCENDIOS, muchas, BASES, TIEMPOS, metodo="voraz")
+    assert (plan_ataque.metricas_del_plan(optimo, INCENDIOS)["tiempo_ponderado"]
+            <= plan_ataque.metricas_del_plan(voraz, INCENDIOS)["tiempo_ponderado"])
+    assert plan_ataque.metricas_del_plan(optimo, INCENDIOS)["demanda_cubierta_pct"] == 100
+    print("Métricas: correcto")
+
+
 def main():
     probar_orden()
     probar_voraz()
     probar_mas_cercana()
+    probar_hungaro()
+    probar_metricas()
     probar_motobomba_y_apoyo_aereo()
     print("Todas las pruebas pasaron.")
 

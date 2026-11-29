@@ -1,11 +1,12 @@
 /*
-  plan.js · Plan de ataque: reparto de brigadas entre incendios (versión 1)
+  plan.js · Plan de ataque: reparto de brigadas entre incendios (versión 2)
   Qué hace:  1) calcula cuántos recursos pide cada incendio según su nivel (demanda),
-             2) decide en qué orden atenderlos y
+             2) decide en qué orden atenderlos,
              3) reparte las brigadas disponibles con el método elegido:
+                  "hungaro" · busca el reparto con el menor tiempo total, ponderado por nivel (propuesta)
                   "voraz"   · recorre los incendios en orden y da a cada uno sus brigadas más rápidas
                   "cercana" · una brigada por incendio, la más cercana en línea recta (referencia)
-                El método "hungaro" llega en la versión 2.
+             4) y mide el plan (tiempo ponderado, demanda cubierta, llegada a los incendios graves).
   Qué recibe: listas y diccionarios ya cargados (incendios, brigadas, bases, tiempos y reglas).
              No lee archivos ni toca la página: así se puede probar por separado.
   Cómo se prueba: abrir la consola del navegador en una página que cargue este archivo y
@@ -147,25 +148,121 @@ function repartirMotobombas(enOrden, libres, tiempos, reglas, asignaciones) {
 }
 
 // ---------------------------------------------------------------------------
-// 5. Plan completo
+// 5. Método húngaro
 // ---------------------------------------------------------------------------
 
-// Genera el plan de ataque con el método indicado ("voraz" o "cercana").
+// Algoritmo húngaro: recibe una tabla cuadrada de costos (filas contra columnas) y devuelve,
+// para cada fila, la columna que le toca, de modo que la suma de los costos sea la menor posible.
+// Es la versión clásica con "potenciales": u y v guardan cuánto se le ha descontado a cada fila
+// y a cada columna, y en cada vuelta se agrega una fila buscando el camino más barato.
+function hungaro(costos) {
+  var n = costos.length;
+  var u = new Array(n + 1).fill(0);            // descuento de cada fila
+  var v = new Array(n + 1).fill(0);            // descuento de cada columna
+  var filaDe = new Array(n + 1).fill(0);       // filaDe[columna] = fila que la ocupa (0 = libre)
+  var vengoDe = new Array(n + 1).fill(0);      // por qué columna se llegó a cada columna
+  for (var fila = 1; fila <= n; fila++) {
+    filaDe[0] = fila;                          // la columna 0 es ficticia: ahí empieza la búsqueda
+    var columna = 0;
+    var minimo = new Array(n + 1).fill(Infinity);   // lo más barato visto para llegar a cada columna
+    var usada = new Array(n + 1).fill(false);
+    // Se avanza de columna en columna hasta encontrar una que esté libre.
+    do {
+      usada[columna] = true;
+      var filaActual = filaDe[columna];
+      var delta = Infinity;
+      var siguiente = 0;
+      for (var j = 1; j <= n; j++) {
+        if (usada[j]) { continue; }
+        var costo = costos[filaActual - 1][j - 1] - u[filaActual] - v[j];
+        if (costo < minimo[j]) { minimo[j] = costo; vengoDe[j] = columna; }
+        if (minimo[j] < delta) { delta = minimo[j]; siguiente = j; }
+      }
+      // Se ajustan los descuentos para que el siguiente paso cueste cero.
+      for (var k = 0; k <= n; k++) {
+        if (usada[k]) { u[filaDe[k]] += delta; v[k] -= delta; } else { minimo[k] -= delta; }
+      }
+      columna = siguiente;
+    } while (filaDe[columna] !== 0);
+    // Se recorre el camino hacia atrás, moviendo cada fila a su nueva columna.
+    do {
+      var anterior = vengoDe[columna];
+      filaDe[columna] = filaDe[anterior];
+      columna = anterior;
+    } while (columna !== 0);
+  }
+  var columnaDe = new Array(n);
+  for (var c = 1; c <= n; c++) { columnaDe[filaDe[c] - 1] = c - 1; }
+  return columnaDe;
+}
+
+// Arma la lista de "lugares" a cubrir: un incendio que pide 3 brigadas aparece 3 veces.
+function lugaresPorCubrir(incendios, reglas) {
+  var lugares = [];
+  incendios.forEach(function (incendio) {
+    for (var i = 0; i < demandaDe(incendio, reglas).brigadas; i++) { lugares.push(incendio); }
+  });
+  return lugares;
+}
+
+// Costo de mandar una brigada a un lugar: minutos de llegada por el peso del nivel.
+// Si la brigada es ficticia (null) o no puede llegar, cuesta como dejar el lugar sin cubrir.
+function costoDe(brigada, incendio, tiempos, reglas) {
+  var peso = reglas.peso_nivel[incendio.nivel];
+  var minutos = brigada === null ? Infinity : minutosDesde(tiempos, incendio.id, brigada.base);
+  return (minutos === Infinity ? reglas.minutos_sin_cubrir : minutos) * peso;
+}
+
+// Método húngaro con columnas repetidas: busca el reparto de menor tiempo total ponderado.
+function repartirHungaro(incendios, libres, tiempos, reglas, asignaciones) {
+  var lugares = lugaresPorCubrir(incendios, reglas);
+  // La tabla debe ser cuadrada: se completa con brigadas ficticias o con lugares ficticios.
+  var n = Math.max(libres.length, lugares.length);
+  var costos = [];
+  for (var f = 0; f < n; f++) {
+    var renglon = [];
+    for (var c = 0; c < n; c++) {
+      // Un lugar ficticio (brigada que sobra) no cuesta nada.
+      renglon.push(c < lugares.length ? costoDe(f < libres.length ? libres[f] : null, lugares[c], tiempos, reglas) : 0);
+    }
+    costos.push(renglon);
+  }
+  var columnaDe = hungaro(costos);
+  var faltantes = {};
+  incendios.forEach(function (incendio) { faltantes[incendio.id] = demandaDe(incendio, reglas).brigadas; });
+  libres.forEach(function (brigada, f) {
+    var lugar = lugares[columnaDe[f]];
+    // Solo cuenta si le tocó un lugar real y sí puede llegar.
+    if (lugar && minutosDesde(tiempos, lugar.id, brigada.base) < Infinity) {
+      asignaciones.push(nuevaAsignacion(brigada, lugar, tiempos));
+      faltantes[lugar.id] -= 1;
+    }
+  });
+  return faltantes;
+}
+
+// ---------------------------------------------------------------------------
+// 6. Plan completo
+// ---------------------------------------------------------------------------
+
+// Genera el plan de ataque con el método indicado ("hungaro", "voraz" o "cercana").
 //   incendios: [{id, nivel, inicio, lat, lon}]      brigadas: [{id, base, tipo}] (solo las disponibles)
 //   bases: {idDeBase: {lat, lon}}                   tiempos: {idDeIncendio: {idDeBase: minutos}}
-//   reglas: lo que trae datos/reglas.json (niveles, tabla_respuesta, peso_nivel)
+//   reglas: lo que trae datos/reglas.json (niveles, tabla_respuesta, peso_nivel, minutos_sin_cubrir)
 function generarPlan(incendios, brigadas, bases, tiempos, reglas, metodo) {
   var terrestres = brigadas.filter(function (b) { return b.tipo === "terrestre"; });
   var motobombas = brigadas.filter(function (b) { return b.tipo === "motobomba"; });
   var enOrden = ordenDeAtencion(incendios, tiempos, reglas);
   var asignaciones = [];
   var faltantes;
-  if (metodo === "voraz") {
+  if (metodo === "hungaro") {
+    faltantes = repartirHungaro(enOrden, terrestres, tiempos, reglas, asignaciones);
+  } else if (metodo === "voraz") {
     faltantes = repartirVoraz(enOrden, terrestres, tiempos, reglas, asignaciones);
   } else if (metodo === "cercana") {
     faltantes = repartirMasCercana(incendios, terrestres, bases, tiempos, reglas, asignaciones);
   } else {
-    throw new Error('El método "' + metodo + '" todavía no existe. Usa "voraz" o "cercana".');
+    throw new Error('El método "' + metodo + '" no existe. Usa "hungaro", "voraz" o "cercana".');
   }
   var sinMotobomba = repartirMotobombas(enOrden, motobombas, tiempos, reglas, asignaciones);
   return {
@@ -183,7 +280,43 @@ function generarPlan(incendios, brigadas, bases, tiempos, reglas, metodo) {
 }
 
 // ---------------------------------------------------------------------------
-// 6. Prueba con un caso pequeño calculado a mano
+// 7. Métricas: qué tan bueno es un plan
+// ---------------------------------------------------------------------------
+
+// Mide un plan. Sirve para comparar los tres métodos con los mismos incendios y brigadas.
+function metricasDelPlan(plan, incendios, reglas) {
+  var nivelDe = {};
+  var pedidas = 0;
+  incendios.forEach(function (incendio) {
+    nivelDe[incendio.id] = incendio.nivel;
+    pedidas += demandaDe(incendio, reglas).brigadas;
+  });
+  var terrestres = plan.asignaciones.filter(function (a) { return a.tipo === "terrestre"; });
+  // 1. Tiempo total ponderado: minutos de cada brigada por el peso del nivel de su incendio.
+  var ponderado = 0;
+  var primeraLlegada = {};        // minutos de la primera brigada que llega a cada incendio
+  terrestres.forEach(function (a) {
+    ponderado += a.minutos * reglas.peso_nivel[nivelDe[a.incendio]];
+    primeraLlegada[a.incendio] = Math.min(a.minutos, primeraLlegada[a.incendio] === undefined ? Infinity : primeraLlegada[a.incendio]);
+  });
+  // 2. Primera llegada a los incendios graves (altos y críticos): promedio, y cuántos quedaron sin brigada.
+  var graves = incendios.filter(function (i) { return i.nivel === "alto" || i.nivel === "critico"; });
+  var atendidos = graves.filter(function (i) { return primeraLlegada[i.id] !== undefined; });
+  var suma = 0;
+  atendidos.forEach(function (i) { suma += primeraLlegada[i.id]; });
+  return {
+    tiempo_ponderado: Math.round(ponderado * 10) / 10,
+    brigadas_pedidas: pedidas,
+    brigadas_asignadas: terrestres.length,
+    // 3. Parte de la demanda de brigadas que sí se cubrió.
+    demanda_cubierta_pct: pedidas === 0 ? 100 : Math.round(100 * terrestres.length / pedidas),
+    primera_llegada_graves_min: atendidos.length === 0 ? null : Math.round(10 * suma / atendidos.length) / 10,
+    graves_sin_brigada: graves.length - atendidos.length
+  };
+}
+
+// ---------------------------------------------------------------------------
+// 8. Prueba con un caso pequeño calculado a mano
 // ---------------------------------------------------------------------------
 
 // El mismo caso está en pruebas/probar_plan.py. Si se cambia aquí, hay que cambiarlo allá.
@@ -191,6 +324,8 @@ function casoDePrueba() {
   return {
     reglas: {
       niveles: ["bajo", "medio", "alto", "critico"],
+      peso_nivel: { bajo: 1, medio: 2, alto: 4, critico: 8 },
+      minutos_sin_cubrir: 1000,
       tabla_respuesta: {
         bajo: { brigadas: 1, motobomba: false, apoyo_aereo: false },
         medio: { brigadas: 2, motobomba: false, apoyo_aereo: false },
@@ -214,9 +349,9 @@ function casoDePrueba() {
   };
 }
 
-// Convierte las asignaciones en textos como "BR1>I1:10" para compararlas fácil.
+// Convierte las asignaciones en textos como "BR1>I1:10", ordenados por brigada, para compararlas fácil.
 function resumenDeAsignaciones(plan) {
-  return plan.asignaciones.map(function (a) { return a.brigada + ">" + a.incendio + ":" + a.minutos; }).join(" ");
+  return plan.asignaciones.map(function (a) { return a.brigada + ">" + a.incendio + ":" + a.minutos; }).sort().join(" ");
 }
 
 // Revisa que una condición se cumpla; si no, avisa cuál falló.
@@ -224,7 +359,7 @@ function comprobar(condicion, mensaje) {
   if (!condicion) { throw new Error("Falló la prueba: " + mensaje); }
 }
 
-// Corre el caso de prueba con los dos métodos y compara contra el resultado calculado a mano.
+// Corre el caso de prueba con los tres métodos y compara contra el resultado calculado a mano.
 function probarPlan() {
   var c = casoDePrueba();
   // Orden de atención: los dos medios primero (I1 se alcanza en 10 min, I2 en 11) y luego el bajo.
@@ -240,5 +375,15 @@ function probarPlan() {
   comprobar(resumenDeAsignaciones(cercana) === "BR1>I3:5 BR2>I1:10 BR3>I2:40", "reparto de la más cercana");
   comprobar(cercana.brigadas_faltantes.I1 === 1 && cercana.brigadas_faltantes.I2 === 1 &&
             cercana.brigadas_faltantes.I3 === 0, "faltantes de la más cercana");
+  // Húngaro: cruza las brigadas. Las de B1 van a I2 (11 min) y las de B2 a I1 (12 min); I3, que es
+  // el de menor nivel, se queda sin brigada. Tiempo ponderado: 2×(11+11) + 2×(12+12) = 92,
+  // contra 2×(10+10) + 2×(40+40) = 200 del voraz.
+  var optimo = generarPlan(c.incendios, c.brigadas, c.bases, c.tiempos, c.reglas, "hungaro");
+  comprobar(resumenDeAsignaciones(optimo) === "BR1>I2:11 BR2>I2:11 BR3>I1:12 BR4>I1:12", "reparto del húngaro");
+  comprobar(optimo.brigadas_faltantes.I3 === 1, "faltantes del húngaro");
+  comprobar(metricasDelPlan(optimo, c.incendios, c.reglas).tiempo_ponderado === 92, "tiempo ponderado del húngaro");
+  comprobar(metricasDelPlan(voraz, c.incendios, c.reglas).tiempo_ponderado === 200, "tiempo ponderado del voraz");
+  comprobar(metricasDelPlan(voraz, c.incendios, c.reglas).demanda_cubierta_pct === 80, "demanda cubierta del voraz");
+  comprobar(metricasDelPlan(cercana, c.incendios, c.reglas).demanda_cubierta_pct === 60, "demanda cubierta de la más cercana");
   return "Todas las pruebas del plan pasaron";
 }
