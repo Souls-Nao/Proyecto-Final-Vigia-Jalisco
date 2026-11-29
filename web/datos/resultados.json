@@ -1,0 +1,416 @@
+{
+ "generado": "2026-11-28",
+ "minutos_llegada_oportuna": 30,
+ "minutos_sin_cubrir": 1000,
+ "peso_nivel": {
+  "bajo": 1,
+  "medio": 2,
+  "alto": 4,
+  "critico": 8
+ },
+ "nombres_metodo": {
+  "cercana": "La más cercana",
+  "voraz": "Voraz por nivel",
+  "hungaro": "Húngaro"
+ },
+ "casos": {
+  "reales": 40,
+  "combinados": 90,
+  "tamanios_combinados": [
+   5,
+   10,
+   20
+  ],
+  "por_tamanio": 30
+ },
+ "estrategias": [
+  {
+   "grupo": "Días reales (2 a 6 incendios)",
+   "metodo": "cercana",
+   "costo_del_plan": 25807.1,
+   "demanda_cubierta_pct": 41.6,
+   "incendios_atendidos_pct": 100.0,
+   "minutos_promedio": 30.0,
+   "primera_llegada_graves_min": 27.4,
+   "graves_a_tiempo_pct": 60.6,
+   "graves_sin_brigada": 0.0,
+   "casos": 40
+  },
+  {
+   "grupo": "Días reales (2 a 6 incendios)",
+   "metodo": "voraz",
+   "costo_del_plan": 1988.6,
+   "demanda_cubierta_pct": 98.0,
+   "incendios_atendidos_pct": 97.8,
+   "minutos_promedio": 33.2,
+   "primera_llegada_graves_min": 27.4,
+   "graves_a_tiempo_pct": 59.6,
+   "graves_sin_brigada": 0.0,
+   "casos": 40
+  },
+  {
+   "grupo": "Días reales (2 a 6 incendios)",
+   "metodo": "hungaro",
+   "costo_del_plan": 1967.0,
+   "demanda_cubierta_pct": 98.0,
+   "incendios_atendidos_pct": 97.8,
+   "minutos_promedio": 32.5,
+   "primera_llegada_graves_min": 26.9,
+   "graves_a_tiempo_pct": 60.6,
+   "graves_sin_brigada": 0.0,
+   "casos": 40
+  },
+  {
+   "grupo": "Combinados de 5 incendios",
+   "metodo": "cercana",
+   "costo_del_plan": 31566.5,
+   "demanda_cubierta_pct": 44.8,
+   "incendios_atendidos_pct": 100.0,
+   "minutos_promedio": 27.5,
+   "primera_llegada_graves_min": 24.5,
+   "graves_a_tiempo_pct": 71.7,
+   "graves_sin_brigada": 0.0,
+   "casos": 30
+  },
+  {
+   "grupo": "Combinados de 5 incendios",
+   "metodo": "voraz",
+   "costo_del_plan": 3103.9,
+   "demanda_cubierta_pct": 95.0,
+   "incendios_atendidos_pct": 93.3,
+   "minutos_promedio": 33.9,
+   "primera_llegada_graves_min": 23.8,
+   "graves_a_tiempo_pct": 76.5,
+   "graves_sin_brigada": 0.0,
+   "casos": 30
+  },
+  {
+   "grupo": "Combinados de 5 incendios",
+   "metodo": "hungaro",
+   "costo_del_plan": 3074.4,
+   "demanda_cubierta_pct": 95.0,
+   "incendios_atendidos_pct": 93.3,
+   "minutos_promedio": 32.5,
+   "primera_llegada_graves_min": 23.0,
+   "graves_a_tiempo_pct": 77.6,
+   "graves_sin_brigada": 0.0,
+   "casos": 30
+  },
+  {
+   "grupo": "Combinados de 10 incendios",
+   "metodo": "cercana",
+   "costo_del_plan": 67465.0,
+   "demanda_cubierta_pct": 42.1,
+   "incendios_atendidos_pct": 100.0,
+   "minutos_promedio": 29.7,
+   "primera_llegada_graves_min": 25.1,
+   "graves_a_tiempo_pct": 66.4,
+   "graves_sin_brigada": 0.0,
+   "casos": 30
+  },
+  {
+   "grupo": "Combinados de 10 incendios",
+   "metodo": "voraz",
+   "costo_del_plan": 34052.2,
+   "demanda_cubierta_pct": 50.6,
+   "incendios_atendidos_pct": 41.0,
+   "minutos_promedio": 30.3,
+   "primera_llegada_graves_min": 24.6,
+   "graves_a_tiempo_pct": 62.5,
+   "graves_sin_brigada": 1.1,
+   "casos": 30
+  },
+  {
+   "grupo": "Combinados de 10 incendios",
+   "metodo": "hungaro",
+   "costo_del_plan": 33908.0,
+   "demanda_cubierta_pct": 50.6,
+   "incendios_atendidos_pct": 43.0,
+   "minutos_promedio": 27.8,
+   "primera_llegada_graves_min": 21.8,
+   "graves_a_tiempo_pct": 69.0,
+   "graves_sin_brigada": 0.9,
+   "casos": 30
+  },
+  {
+   "grupo": "Combinados de 20 incendios",
+   "metodo": "cercana",
+   "costo_del_plan": 134584.1,
+   "demanda_cubierta_pct": 26.7,
+   "incendios_atendidos_pct": 60.0,
+   "minutos_promedio": 32.4,
+   "primera_llegada_graves_min": 24.4,
+   "graves_a_tiempo_pct": 46.0,
+   "graves_sin_brigada": 2.4,
+   "casos": 30
+  },
+  {
+   "grupo": "Combinados de 20 incendios",
+   "metodo": "voraz",
+   "costo_del_plan": 92959.7,
+   "demanda_cubierta_pct": 26.7,
+   "incendios_atendidos_pct": 17.8,
+   "minutos_promedio": 31.3,
+   "primera_llegada_graves_min": 25.4,
+   "graves_a_tiempo_pct": 34.1,
+   "graves_sin_brigada": 3.7,
+   "casos": 30
+  },
+  {
+   "grupo": "Combinados de 20 incendios",
+   "metodo": "hungaro",
+   "costo_del_plan": 92766.8,
+   "demanda_cubierta_pct": 26.7,
+   "incendios_atendidos_pct": 19.0,
+   "minutos_promedio": 28.5,
+   "primera_llegada_graves_min": 22.1,
+   "graves_a_tiempo_pct": 43.9,
+   "graves_sin_brigada": 3.5,
+   "casos": 30
+  }
+ ],
+ "hungaro_contra": {
+  "voraz": {
+   "mejor": 95,
+   "empate": 35,
+   "peor": 0
+  },
+  "cercana": {
+   "mejor": 130,
+   "empate": 0,
+   "peor": 0
+  }
+ },
+ "clasificacion": [
+  {
+   "anio": 2024,
+   "uso": "ajuste",
+   "clasificados_reales": 986,
+   "precision": 0.36,
+   "sensibilidad": 0.52,
+   "nivel_exacto_reglas": 0.43,
+   "nivel_mas_menos_uno_reglas": 0.84,
+   "nivel_exacto_solo_puntos": 0.48,
+   "nivel_mas_menos_uno_solo_puntos": 0.81,
+   "nivel_exacto_mas_comun": 0.26,
+   "criticos_como_bajos_reglas": "1 de 104",
+   "criticos_como_bajos_solo_puntos": "21 de 104"
+  },
+  {
+   "anio": 2025,
+   "uso": "prueba",
+   "clasificados_reales": 693,
+   "precision": 0.33,
+   "sensibilidad": 0.43,
+   "nivel_exacto_reglas": 0.48,
+   "nivel_mas_menos_uno_reglas": 0.93,
+   "nivel_exacto_solo_puntos": 0.54,
+   "nivel_mas_menos_uno_solo_puntos": 0.9,
+   "nivel_exacto_mas_comun": 0.27,
+   "criticos_como_bajos_reglas": "2 de 47",
+   "criticos_como_bajos_solo_puntos": "7 de 47"
+  }
+ ],
+ "nivel_mas_comun": "medio",
+ "tiempos_agrupamiento": [
+  {
+   "algoritmo": "dbscan",
+   "n": 2791,
+   "milisegundos": 12.1
+  },
+  {
+   "algoritmo": "dbscan",
+   "n": 5583,
+   "milisegundos": 25.4
+  },
+  {
+   "algoritmo": "dbscan",
+   "n": 11166,
+   "milisegundos": 57.0
+  },
+  {
+   "algoritmo": "dbscan",
+   "n": 22331,
+   "milisegundos": 129.6
+  },
+  {
+   "algoritmo": "dbscan",
+   "n": 44662,
+   "milisegundos": 299.8
+  },
+  {
+   "algoritmo": "reglas",
+   "n": 882,
+   "milisegundos": 27.2
+  },
+  {
+   "algoritmo": "reglas",
+   "n": 1765,
+   "milisegundos": 54.7
+  },
+  {
+   "algoritmo": "reglas",
+   "n": 3530,
+   "milisegundos": 108.6
+  },
+  {
+   "algoritmo": "reglas",
+   "n": 7059,
+   "milisegundos": 214.9
+  },
+  {
+   "algoritmo": "reglas",
+   "n": 14118,
+   "milisegundos": 436.3
+  }
+ ],
+ "tiempos_algoritmos": [
+  {
+   "incendios": 5,
+   "brigadas": 10,
+   "lugares_pedidos": 12,
+   "metodo": "cercana",
+   "milisegundos": 0.048
+  },
+  {
+   "incendios": 5,
+   "brigadas": 10,
+   "lugares_pedidos": 12,
+   "metodo": "voraz",
+   "milisegundos": 0.063
+  },
+  {
+   "incendios": 5,
+   "brigadas": 10,
+   "lugares_pedidos": 12,
+   "metodo": "hungaro",
+   "milisegundos": 0.085
+  },
+  {
+   "incendios": 10,
+   "brigadas": 20,
+   "lugares_pedidos": 29,
+   "metodo": "cercana",
+   "milisegundos": 0.16
+  },
+  {
+   "incendios": 10,
+   "brigadas": 20,
+   "lugares_pedidos": 29,
+   "metodo": "voraz",
+   "milisegundos": 0.106
+  },
+  {
+   "incendios": 10,
+   "brigadas": 20,
+   "lugares_pedidos": 29,
+   "metodo": "hungaro",
+   "milisegundos": 0.322
+  },
+  {
+   "incendios": 20,
+   "brigadas": 40,
+   "lugares_pedidos": 48,
+   "metodo": "cercana",
+   "milisegundos": 0.566
+  },
+  {
+   "incendios": 20,
+   "brigadas": 40,
+   "lugares_pedidos": 48,
+   "metodo": "voraz",
+   "milisegundos": 0.333
+  },
+  {
+   "incendios": 20,
+   "brigadas": 40,
+   "lugares_pedidos": 48,
+   "metodo": "hungaro",
+   "milisegundos": 0.894
+  },
+  {
+   "incendios": 40,
+   "brigadas": 80,
+   "lugares_pedidos": 102,
+   "metodo": "cercana",
+   "milisegundos": 2.245
+  },
+  {
+   "incendios": 40,
+   "brigadas": 80,
+   "lugares_pedidos": 102,
+   "metodo": "voraz",
+   "milisegundos": 1.184
+  },
+  {
+   "incendios": 40,
+   "brigadas": 80,
+   "lugares_pedidos": 102,
+   "metodo": "hungaro",
+   "milisegundos": 4.012
+  },
+  {
+   "incendios": 80,
+   "brigadas": 160,
+   "lugares_pedidos": 206,
+   "metodo": "cercana",
+   "milisegundos": 8.479
+  },
+  {
+   "incendios": 80,
+   "brigadas": 160,
+   "lugares_pedidos": 206,
+   "metodo": "voraz",
+   "milisegundos": 4.57
+  },
+  {
+   "incendios": 80,
+   "brigadas": 160,
+   "lugares_pedidos": 206,
+   "metodo": "hungaro",
+   "milisegundos": 17.591
+  },
+  {
+   "incendios": 160,
+   "brigadas": 320,
+   "lugares_pedidos": 403,
+   "metodo": "cercana",
+   "milisegundos": 35.046
+  },
+  {
+   "incendios": 160,
+   "brigadas": 320,
+   "lugares_pedidos": 403,
+   "metodo": "voraz",
+   "milisegundos": 17.669
+  },
+  {
+   "incendios": 160,
+   "brigadas": 320,
+   "lugares_pedidos": 403,
+   "metodo": "hungaro",
+   "milisegundos": 82.57
+  },
+  {
+   "incendios": 320,
+   "brigadas": 640,
+   "lugares_pedidos": 799,
+   "metodo": "cercana",
+   "milisegundos": 139.183
+  },
+  {
+   "incendios": 320,
+   "brigadas": 640,
+   "lugares_pedidos": 799,
+   "metodo": "voraz",
+   "milisegundos": 69.32
+  },
+  {
+   "incendios": 320,
+   "brigadas": 640,
+   "lugares_pedidos": 799,
+   "metodo": "hungaro",
+   "milisegundos": 409.392
+  }
+ ]
+}
