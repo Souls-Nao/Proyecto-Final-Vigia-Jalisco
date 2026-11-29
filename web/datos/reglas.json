@@ -61,5 +61,6 @@
     "medio": 2,
     "alto": 4,
     "critico": 8
-  }
+  },
+  "minutos_sin_cubrir": 1000
 }

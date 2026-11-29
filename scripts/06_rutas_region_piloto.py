@@ -5,7 +5,8 @@
 #          datos/referencia/bases.csv                     (bases hipotéticas)
 #          internet (red de caminos de OpenStreetMap, solo la primera vez)
 # Escribe: datos/crudos/red_vial_piloto.graphml           (red de caminos; pesa mucho y no se sube)
-#          web/datos/rutas_piloto.json
+#          web/datos/rutas_piloto.json                    (bases, brigadas, tiempos y rutas)
+#          web/datos/escenarios_piloto.json               (días reales con varios incendios a la vez)
 # Uso:     python scripts/06_rutas_region_piloto.py       (la primera vez tarda varios minutos)
 
 import json
@@ -100,6 +101,33 @@ def lista_de_brigadas(bases):
     return brigadas
 
 
+def escenarios_reales(incendios):
+    """Arma un escenario por cada día real con varios incendios activos a la vez en la región piloto."""
+    primer_dia = pd.to_datetime(incendios["inicio"]).dt.normalize()
+    ultimo_dia = pd.to_datetime(incendios["fin"]).dt.normalize()
+    activos = {}                # activos["2025-03-13"] = lista de incendios activos ese día
+    for incendio_id, desde, hasta in zip(incendios["incendio_id"], primer_dia, ultimo_dia):
+        for dia in pd.date_range(desde, hasta):
+            activos.setdefault(dia.date().isoformat(), []).append(incendio_id)
+    dias = [dia for dia in activos if len(activos[dia]) >= config.MINIMO_INCENDIOS_ESCENARIO]
+    # Primero los días con más incendios; a igual número, el más antiguo.
+    dias.sort(key=lambda dia: (-len(activos[dia]), dia))
+    return [{"id": f"E{numero:02d}", "nombre": f"{dia} ({len(activos[dia])} incendios)", "tipo": "real",
+             "fecha": dia, "incendios": activos[dia]} for numero, dia in enumerate(dias, start=1)]
+
+
+def guardar_escenarios(incendios):
+    """Escribe los escenarios y los datos de sus incendios, para que la página del plan no cargue todo el año."""
+    datos = {fila["incendio_id"]: {"nivel": fila["nivel"], "inicio": fila["inicio"][:16].replace(" ", "T"),
+                                   "lat": round(fila["lat"], 4), "lon": round(fila["lon"], 4),
+                                   "n_puntos": int(fila["n_puntos"])}
+             for _, fila in incendios.iterrows()}
+    contenido = {"generado": date.today().isoformat(), "escenarios": escenarios_reales(incendios), "incendios": datos}
+    destino = config.CARPETA_WEB_DATOS / "escenarios_piloto.json"
+    destino.write_text(json.dumps(contenido, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    print(f"Listo: {len(contenido['escenarios'])} escenarios reales guardados en {destino}")
+
+
 def main():
     for archivo in [config.ARCHIVO_CLASIFICADOS, config.ARCHIVO_BASES]:
         if not archivo.exists():
@@ -144,6 +172,9 @@ def main():
     destino = config.CARPETA_WEB_DATOS / "rutas_piloto.json"
     destino.write_text(json.dumps(contenido, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"Listo: {len(rutas)} rutas guardadas en {destino} ({destino.stat().st_size / 1_000_000:.1f} MB)")
+
+    print("4. Escenarios: días reales con varios incendios a la vez")
+    guardar_escenarios(incendios)
 
 
 if __name__ == "__main__":

@@ -289,6 +289,11 @@ TABLA_RESPUESTA = {
 # Peso de cada nivel al repartir brigadas: llegar tarde a un incendio crítico "cuesta" 8 veces
 # más que llegar tarde a uno bajo. Supuesto del equipo: cada nivel pesa el doble que el anterior.
 PESO_NIVEL = {"bajo": 1, "medio": 2, "alto": 4, "critico": 8}
+# Para el método húngaro, dejar sin brigada un lugar "cuesta" como si la brigada tardara estos
+# minutos (por el peso del nivel). Justificación: debe ser más que cualquier tiempo real de la
+# región piloto (el mayor es de 113 minutos), para que siempre convenga mandar una brigada real;
+# y como se multiplica por el peso, lo último que se deja sin cubrir son los incendios más graves.
+MINUTOS_SIN_CUBRIR = 1000
 
 # ----------------------------------------------------------------------------
 # 13. Rutas en la región piloto (script 06)
@@ -317,6 +322,10 @@ VELOCIDADES_KMH = {
     "tertiary": 40, "tertiary_link": 30, "unclassified": 30, "residential": 30,
     "living_street": 20, "service": 20, "track": 20,
 }
+# Un día real entra como escenario si tuvo al menos estos incendios reales activos al mismo
+# tiempo en la región piloto. Justificación: con uno solo no hay nada que repartir.
+MINIMO_INCENDIOS_ESCENARIO = 2
+
 # Las rutas se guardan con menos detalle para que el archivo del sitio pese poco: se quitan los
 # puntos que cambian el trazo menos de 30 metros (no se nota en el mapa).
 SIMPLIFICAR_RUTAS_M = 30

@@ -75,6 +75,7 @@ def exportar_reglas():
         # Plan de ataque
         "tabla_respuesta": config.TABLA_RESPUESTA,
         "peso_nivel": config.PESO_NIVEL,
+        "minutos_sin_cubrir": config.MINUTOS_SIN_CUBRIR,
     }
     ruta = config.CARPETA_WEB_DATOS / "reglas.json"
     ruta.write_text(json.dumps(reglas, ensure_ascii=False, indent=2), encoding="utf-8")
