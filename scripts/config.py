@@ -331,6 +331,23 @@ MINIMO_INCENDIOS_ESCENARIO = 2
 SIMPLIFICAR_RUTAS_M = 30
 
 
+# ----------------------------------------------------------------------------
+# 14. Evaluación final de las estrategias de reparto (script 08)
+# ----------------------------------------------------------------------------
+# Además de los días reales (que tienen de 2 a 6 incendios), se arman escenarios más grandes
+# juntando incendios reales de la región piloto de distintos días, con sus tiempos reales de
+# llegada. Tamaños tomados del plan de evaluación (docs/04_plan_de_evaluacion.md, E3).
+TAMANIOS_ESCENARIOS_COMBINADOS = [5, 10, 20]
+# Cuántos escenarios combinados se arman de cada tamaño. Valor inicial: con 30 el promedio ya
+# casi no cambia al agregar más, y la evaluación completa tarda pocos segundos.
+ESCENARIOS_POR_TAMANIO = 30
+# Semilla del azar: la misma semilla arma los mismos escenarios cada vez que se corre.
+SEMILLA_EVALUACION = 2026
+# Una brigada llega "a tiempo" a un incendio alto o crítico si llega en estos minutos o menos.
+# Valor tomado del plan de evaluación (E3); supuesto del equipo, no es una norma oficial.
+MINUTOS_LLEGADA_OPORTUNA = 30
+
+
 def crear_carpetas():
     """Crea las carpetas de datos que todavía no existan."""
     for carpeta in CARPETAS_DE_DATOS:
