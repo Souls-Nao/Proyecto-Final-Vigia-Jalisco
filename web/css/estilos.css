@@ -1,5 +1,5 @@
 /*
-  estilos.css · Estilos compartidos por todas las páginas de Vigía Jalisco (versión 4)
+  estilos.css · Estilos compartidos por todas las páginas de Vigía Jalisco (versión 6)
   Qué hace: define colores, tipografía, el encabezado con el menú, el recuadro de ayuda,
             las tarjetas de texto, las tablas, los avisos, el mapa, la leyenda y el pie de página.
   Lo usan:  todas las páginas de web/ con <link rel="stylesheet" href="css/estilos.css">
@@ -218,6 +218,161 @@ a {
   background: var(--fondo);
 }
 
+/* ---------- Formulario (página "Probar clasificación") ---------- */
+
+/* Los campos se acomodan solos en columnas: tantas como quepan de 200 px */
+.formulario {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px 16px;
+  margin-bottom: 12px;
+}
+
+.formulario label {
+  display: flex;
+  flex-direction: column;      /* el nombre arriba, el campo en medio y la ayuda abajo */
+  gap: 4px;
+  font-weight: 600;
+}
+
+.formulario input {
+  padding: 6px 10px;
+  font: inherit;
+  border: 1px solid var(--borde);
+  border-radius: 6px;
+}
+
+.formulario small {
+  font-weight: 400;
+  color: var(--texto-suave);
+}
+
+.casillas {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.casillas label {
+  cursor: pointer;
+}
+
+.boton-principal {
+  padding: 8px 22px;
+  font: inherit;
+  font-weight: 600;
+  color: #ffffff;
+  background: var(--verde-oscuro);
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.boton-principal:hover {
+  opacity: 0.9;
+}
+
+/* Dentro de la barra de controles, el botón principal conserva su color verde */
+.controles .boton-principal {
+  color: #ffffff;
+  background: var(--verde-oscuro);
+  border: none;
+  font-weight: 600;
+}
+
+/* Recuadro del resultado: el color del borde izquierdo lo pone js/probar.js según el nivel */
+.resultado {
+  margin-bottom: 16px;
+  padding: 14px 18px;
+  background: var(--tarjeta);
+  border: 1px solid var(--borde);
+  border-left: 8px solid var(--nivel-falsa);
+  border-radius: 6px;
+}
+
+.resultado h2 {
+  font-size: 1.25rem;
+}
+
+.resultado p,
+.resultado ul {
+  margin: 0 0 8px;
+}
+
+.resultado-subtitulo {
+  font-weight: 600;
+}
+
+/* ---------- Página "Plan de ataque" ---------- */
+
+/* Casillas de brigadas: un bloque por base, acomodados en columnas */
+.brigadas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px 18px;
+}
+
+.brigadas-base {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 0.92rem;
+}
+
+.brigadas-base label {
+  cursor: pointer;
+}
+
+/* Renglón que dice qué plan se generó (o avisa si algo falló) */
+#estado-plan {
+  margin: 0 0 12px;
+}
+
+/* Recuadros de métricas, lado a lado */
+.metricas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.metrica {
+  padding: 12px 14px;
+  background: var(--tarjeta);
+  border: 1px solid var(--borde);
+  border-radius: 6px;
+}
+
+.metrica-nombre {
+  font-size: 0.85rem;
+  color: var(--texto-suave);
+}
+
+.metrica-valor {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--verde-oscuro);
+}
+
+.metrica-nota {
+  font-size: 0.8rem;
+  color: var(--texto-suave);
+}
+
+#resultados h2 {
+  margin: 18px 0 8px;
+  font-size: 1.15rem;
+  color: var(--verde-oscuro);
+}
+
+/* Punto de la leyenda para las bases de brigadas */
+.punto-base {
+  background: var(--verde-oscuro);
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 0 1px var(--texto-suave);
+}
+
 /* ---------- Mapa ---------- */
 .mapa {
   height: 62vh;                /* 62 % del alto de la pantalla */
@@ -238,9 +393,15 @@ a {
 
 .controles label {
   display: flex;
+  flex-wrap: wrap;             /* en el celular, la lista baja debajo de su nombre si no cabe */
   align-items: center;
   gap: 6px;
+  max-width: 100%;
   font-weight: 600;
+}
+
+.controles select {
+  max-width: 100%;             /* una lista con textos largos no se sale de la pantalla */
 }
 
 .controles select,

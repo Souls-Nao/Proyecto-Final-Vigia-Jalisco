@@ -1,5 +1,5 @@
 /*
-  comun.js · Funciones que comparten todas las páginas de Vigía Jalisco (versión 1)
+  comun.js · Funciones que comparten todas las páginas de Vigía Jalisco (versión 3)
   Qué hace:  1) dibuja el menú, 2) carga archivos JSON de web/datos/ y 3) guarda los colores
              y nombres de los niveles de severidad.
   Lo usan:   las páginas de web/ con <script src="js/comun.js"></script>
@@ -14,8 +14,8 @@
 // "lista" dice si la página ya existe. Cuando se suba una página nueva, se cambia a true.
 var PAGINAS = [
   { archivo: "index.html", nombre: "Mapa de incendios", lista: true },
-  { archivo: "plan.html", nombre: "Plan de ataque", lista: false },
-  { archivo: "probar.html", nombre: "Probar clasificación", lista: false },
+  { archivo: "plan.html", nombre: "Plan de ataque", lista: true },
+  { archivo: "probar.html", nombre: "Probar clasificación", lista: true },
   { archivo: "resultados.html", nombre: "Resultados", lista: false },
   { archivo: "acerca.html", nombre: "Acerca de", lista: true }
 ];
