@@ -191,6 +191,36 @@
 
 ---
 
+## Entrega final · sábado 28 al lunes 30 de noviembre de 2026
+
+**Hecho**
+- Del sábado 28 al lunes 30 (el lunes es el último día de entrega) se sube todo lo que faltaba: la etapa 2 (configuración, rutas con Dijkstra y escenarios reales; reparto con la más cercana, voraz y húngaro; páginas "Plan de ataque" y "Probar clasificación") los documentos del Checkpoint 1 y lo de esta entrega final.
+- `scripts/08_evaluar.py`: evaluación final con los mismos 130 casos para las tres estrategias (40 días reales y 90 escenarios combinados de 5, 10 y 20 incendios reales) y la clasificación de 2024 y 2025 contra CONAFOR. Escribe `reportes/evaluacion.md`, `reportes/evaluacion_estrategias.csv` y `web/datos/resultados.json`.
+- `scripts/09_graficas.py`: cinco gráficas en `web/img/` (calidad del plan, nivel de severidad, tiempo del reparto, tiempo del algoritmo base y el mapa de rutas de Dijkstra para el reparto del húngaro del 2 de mayo de 2024).
+- `pruebas/probar_evaluacion.py`: el costo del plan calculado a mano y que el húngaro nunca tenga más costo que los otros dos métodos.
+- Página "Resultados" (`web/resultados.html`): problema y equipo, algoritmos, metodología, tablas, gráficas, comparación, conclusiones, enlaces y evidencias (incluye los últimos cambios del repositorio).
+- Reporte final (`entregables/final/reporte_final.pdf`) y presentación final de 13 diapositivas (`entregables/final/presentacion_final.pdf`).
+
+**Decisiones (qué y por qué)**
+- **Las tres estrategias se comparan con un mismo "costo del plan"**: minutos × peso del nivel de cada brigada enviada, más 1,000 × peso por cada brigada pedida que no se manda. Motivo: comparar solo los minutos premiaba a la más cercana por mandar menos brigadas.
+- **Escenarios combinados**: se juntan incendios reales de distintos días, con sus tiempos reales, para tener casos de 5, 10 y 20 incendios (plan de evaluación, E3). Los días reales tienen a lo más 6.
+- **Se agrega una referencia para el nivel**: el nivel según solo el número de puntos de calor (plan de evaluación, E2), además de "adivinar siempre el más común".
+- **Se agrega `matplotlib`** a `requirements.txt` para dibujar las gráficas en Python; el navegador solo las muestra.
+- Nuevos parámetros en `config.py`, sección 14: `TAMANIOS_ESCENARIOS_COMBINADOS`, `ESCENARIOS_POR_TAMANIO`, `SEMILLA_EVALUACION` y `MINUTOS_LLEGADA_OPORTUNA`, cada uno con su justificación.
+
+**Métricas / evidencia**
+- Húngaro contra voraz, caso por caso: menor costo en 95 de 130, igual en 35 y mayor en ninguno; contra la más cercana, menor en los 130.
+- Días reales: voraz y húngaro mandan el 98 % de las brigadas pedidas; la más cercana, el 42 %. El húngaro llega antes a los incendios graves en todos los grupos.
+- Con 20 incendios y 12 brigadas terrestres ninguna estrategia cubre más del 27 %: el límite son los recursos.
+- Tiempo con 320 incendios: voraz 69 ms, la más cercana 139 ms, húngaro 409 ms (crecen como n^2.0, n^2.0 y n^2.3).
+- Nivel en 2025: reglas 48 % exacto y 93 % a ±1, con 2 de 47 críticos llamados bajos; solo puntos, 54 %, 90 % y 7 de 47. Nota: en el Checkpoint 1 el nivel exacto de 2025 se redondeó a 0.49; el valor es 0.485 y aquí se reporta como 0.48.
+
+**Pendiente / limitaciones**
+- La prueba con personas (E5) no se hizo.
+- Bases y tabla de respuesta son supuestos del equipo; no hay datos de clima.
+
+---
+
 <!-- PLANTILLA
 ## S# · fechas · Fase F#
 
