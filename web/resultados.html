@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<!--
+  web/resultados.html · Página "Resultados" (versión 1)
+  Qué hace:  es la evidencia técnica del proyecto: problema y equipo, algoritmos implementados,
+             metodología, resultados con gráficas y tablas, comparación, conclusiones, enlaces
+             y evidencias del desarrollo.
+  Qué usa:   css/estilos.css, js/comun.js (menú y carga de datos) y js/resultados.js (llena las
+             tablas con web/datos/resultados.json, que escribe scripts/08_evaluar.py). Las gráficas
+             están en web/img/ y las dibuja scripts/09_graficas.py.
+  Cómo se prueba: abrir el sitio publicado y entrar a "Resultados"; las tablas deben llenarse solas.
+-->
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Resultados · Vigía Jalisco</title>
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+
+  <header class="encabezado">
+    <a class="marca" href="index.html">
+      <span class="marca-nombre">Vigía Jalisco</span>
+      <span class="marca-lema">Clasificación de incendios y plan de ataque</span>
+    </a>
+    <!-- El menú lo llena js/comun.js -->
+    <nav class="menu" id="menu" aria-label="Páginas del sitio"></nav>
+  </header>
+
+  <main class="contenido contenido-texto">
+
+    <h1>Resultados del proyecto</h1>
+    <p>
+      Evidencia técnica del proyecto final de <strong>Análisis de Algoritmos 2026B</strong>: qué problema
+      resolvemos, qué algoritmos implementamos, cómo los medimos y qué conviene usar según los resultados.
+      Las cifras de esta página las calcula <code>scripts/08_evaluar.py</code> y se pueden repetir.
+    </p>
+    <div id="estado-resultados"></div>
+
+    <nav class="indice" aria-label="Secciones de esta página">
+      <a href="#problema">1. Problema y equipo</a>
+      <a href="#algoritmos">2. Algoritmos</a>
+      <a href="#metodologia">3. Metodología</a>
+      <a href="#resultados">4. Resultados</a>
+      <a href="#conclusiones">5. Comparación y conclusiones</a>
+      <a href="#enlaces">6. Enlaces</a>
+      <a href="#evidencias">7. Evidencias</a>
+    </nav>
+
+    <!-- 1 ---------------------------------------------------------------- -->
+    <section class="tarjeta" id="problema">
+      <h2>1. El problema y el equipo</h2>
+      <p>
+        Los satélites de la Administración Nacional de Aeronáutica y el Espacio (NASA) de Estados Unidos, por medio del Sistema de Información de Incendios para la Gestión de Recursos (FIRMS), detectan lugares más calientes de lo normal y los publican
+        como <strong>puntos de calor</strong>. Quien coordina el combate a incendios recibe puntos sueltos:
+        un incendio produce muchos puntos, no todo lo caliente es un incendio forestal y no todos son igual
+        de graves. Vigía Jalisco resuelve el paso de la alerta a la decisión en dos etapas:
+      </p>
+      <ol>
+        <li><strong>Identificar:</strong> agrupar los puntos en incendios y decidir cuáles son reales y qué tan graves son (todo Jalisco).</li>
+        <li><strong>Atender:</strong> con los incendios reales, decidir cuántas brigadas mandar a cada uno y desde qué base (región piloto: Bosque La Primavera y Área Metropolitana de Guadalajara).</li>
+      </ol>
+      <p>
+        <strong>Equipo Brigada Binaria:</strong> Castañeda Hernández Oswaldo Daniel (datos y agrupamiento),
+        Gutierrez Nava Johan Daniel (sitio web), Ruvalcaba Velazquez Omar Alejandro (variables, clasificación
+        y reparto) y Soria Hernández Cuauhtémoc (análisis y documentación).
+      </p>
+    </section>
+
+    <!-- 2 ---------------------------------------------------------------- -->
+    <section class="tarjeta" id="algoritmos">
+      <h2>2. Estrategias y algoritmos implementados</h2>
+      <div class="tabla-deslizable">
+        <table class="tabla">
+          <tr><th>Etapa</th><th>Algoritmo</th><th>Qué resuelve</th><th>Complejidad</th><th>Código</th></tr>
+          <tr><td>1</td><td><strong>DBSCAN</strong> con el tiempo convertido en metros (1 hora = 20.8 m)</td><td>Agrupa 44,662 puntos de calor en 14,118 incendios candidatos</td><td>O(n log n + E) con árbol; peor caso O(n²)</td><td><code>scripts/03_agrupar_incendios.py</code></td></tr>
+          <tr><td>1</td><td><strong>Reglas</strong> en dos pasos (¿real? y nivel)</td><td>Decide si cada candidato es real, su nivel y sus razones</td><td>O(m)</td><td><code>scripts/05_clasificar.py</code></td></tr>
+          <tr><td>2</td><td><strong>Dijkstra</strong> desde cada base</td><td>Tiempo por camino de cada base a cada incendio</td><td>O((V + A) log V) por base</td><td><code>scripts/06_rutas_region_piloto.py</code></td></tr>
+          <tr><td>2</td><td><strong>La más cercana</strong> (referencia)</td><td>Una brigada por incendio, en orden de detección, la más cercana en línea recta</td><td>O(m · b)</td><td rowspan="3"><code>scripts/plan_ataque.py</code> y <code>web/js/plan.js</code></td></tr>
+          <tr><td>2</td><td><strong>Voraz por nivel</strong></td><td>Primero los más graves; cada uno toma las brigadas libres que llegan más rápido</td><td>O(m log m + L · b)</td></tr>
+          <tr><td>2</td><td><strong>Húngaro</strong> (óptimo)</td><td>El reparto de menor costo total: minutos × peso del nivel, con castigo por brigada que falta</td><td>O(k³), k = máx(b, L)</td></tr>
+        </table>
+      </div>
+      <p class="nota">
+        n = puntos de calor; E = parejas de puntos a 1,000 o menos; m = incendios; b = brigadas; L = brigadas pedidas
+        (de 1 a 4 por incendio según su nivel); V y A = cruces y tramos de la red de caminos.
+      </p>
+      <h3>Las rutas: algoritmo de Dijkstra</h3>
+      <p>
+        La red de caminos del proyecto colaborativo OpenStreetMap se trata como un grafo: cada cruce es un nodo y cada
+        tramo, una arista que pesa los segundos que toma recorrerlo. Dijkstra, desde cada una de las 6 bases, avanza siempre
+        al cruce pendiente más cercano y en una sola corrida da el camino más rápido a todos los incendios. Esos minutos son
+        los que usan las tres estrategias, y el trazo es el que dibuja la página <a href="plan.html">Plan de ataque</a>.
+      </p>
+      <img class="grafica" src="img/mapa_rutas.png"
+           alt="Mapa de la región piloto el 2 de mayo de 2024: seis bases hipotéticas, seis incendios y las rutas por camino que calculó Dijkstra para las brigadas que manda el método húngaro; dos incendios del norte se quedan sin brigada.">
+      <p class="nota">
+        La línea punteada va del último cruce de caminos al incendio, donde ya no hay camino para vehículos. Los dos incendios
+        del norte se quedaron sin brigada porque no alcanzaron.
+      </p>
+      <p>
+        <strong>Por qué estas tres estrategias de reparto:</strong> la más cercana es lo que se haría sin
+        herramienta; la voraz es la forma natural de "atender primero lo más grave"; el húngaro es el método
+        exacto para un problema de asignación, y sirve para saber cuánto se pierde con las otras dos.
+        Las tres reciben los mismos datos y devuelven el mismo formato (parámetro <code>metodo</code>).
+      </p>
+      <p>
+        <strong>Técnicas que no se usaron y por qué:</strong> búsqueda exhaustiva o con retroceso
+        (<em>backtracking</em>) da el mismo óptimo que el húngaro, pero su tiempo crece de forma exponencial;
+        programación dinámica no aplica bien porque las brigadas no se pueden repartir por etapas
+        independientes. El húngaro ya da el óptimo en tiempo polinomial.
+      </p>
+    </section>
+
+    <!-- 3 ---------------------------------------------------------------- -->
+    <section class="tarjeta" id="metodologia">
+      <h2>3. Metodología experimental</h2>
+      <h3>Casos de prueba</h3>
+      <ul>
+        <li><strong>Clasificación:</strong> se ajustó solo con los incendios de <strong>2024</strong> y se mide con los de <strong>2025</strong>, un año que las reglas nunca vieron. La respuesta correcta son los incendios que registró la Comisión Nacional Forestal (CONAFOR) (a 1 km y 2 días o menos).</li>
+        <li><strong>Reparto, días reales:</strong> <span data-dato="casos_reales"></span> días de 2024 y 2025 con 2 a 6 incendios reales activos a la vez en la región piloto.</li>
+        <li><strong>Reparto, escenarios combinados:</strong> <span data-dato="casos_combinados"></span> escenarios más grandes que juntan incendios reales de distintos días (de <span data-dato="tamanios"></span> incendios), con sus tiempos reales de llegada, elegidos al azar con semilla fija.</li>
+        <li><strong>Brigadas:</strong> 15 brigadas (12 terrestres y 3 con motobomba) en 6 bases <strong>hipotéticas</strong>; cada nivel pide 1, 2, 3 o 4 brigadas.</li>
+        <li><strong>Tiempo de cálculo:</strong> muestras de los datos reales del doble de tamaño cada vez (algoritmo base) y escenarios de 5 a 320 incendios (reparto); se toma el mejor de varias corridas.</li>
+      </ul>
+      <h3>Métricas</h3>
+      <div class="tabla-deslizable">
+        <table class="tabla">
+          <tr><th>Métrica</th><th>Qué mide</th><th>Mejor si…</th></tr>
+          <tr><td>Precisión</td><td>De los que se llaman reales, cuántos coinciden con la Comisión Nacional Forestal</td><td>es más alta</td></tr>
+          <tr><td>Sensibilidad</td><td>De los registrados que el satélite vio, cuántos se encuentran</td><td>es más alta</td></tr>
+          <tr><td>Mismo nivel / ±1 nivel</td><td>Si el nivel coincide con el registrado por la Comisión Nacional Forestal (por hectáreas quemadas)</td><td>es más alta</td></tr>
+          <tr><td>Costo del plan</td><td>Minutos de cada brigada por el peso del nivel (bajo 1, medio 2, alto 4, crítico 8), más <span data-dato="minutos_sin_cubrir"></span> min por el peso por cada brigada pedida que no se manda</td><td>es más bajo</td></tr>
+          <tr><td>Demanda cubierta</td><td>Parte de las brigadas pedidas que sí se mandan</td><td>es más alta</td></tr>
+          <tr><td>Incendios atendidos</td><td>Parte de los incendios con al menos una brigada</td><td>es más alta</td></tr>
+          <tr><td>Primera llegada a graves</td><td>Minutos de la primera brigada a los incendios altos y críticos</td><td>es más baja</td></tr>
+          <tr><td>Graves a tiempo</td><td>Altos y críticos con brigada en <span data-dato="minutos_oportunos"></span> min o menos</td><td>es más alta</td></tr>
+          <tr><td>Milisegundos</td><td>Tiempo de cálculo, y cuánto crece al duplicar el tamaño</td><td>crece más despacio</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <!-- 4 ---------------------------------------------------------------- -->
+    <section class="tarjeta" id="resultados">
+      <h2>4. Resultados de las mediciones</h2>
+
+      <h3>4.1 Algoritmo base: qué tan bien clasifica</h3>
+      <div class="tabla-deslizable"><table class="tabla" id="tabla-clasificacion"></table></div>
+      <img class="grafica" src="img/clasificacion_niveles.png"
+           alt="Gráfica de barras: en 2025 las reglas aciertan el nivel exacto en 48 %, a un nivel o menos en 93 % y no llaman bajo al 96 % de los críticos; la referencia que solo usa el número de puntos da 54 %, 90 % y 85 %.">
+
+      <h3>4.2 Reparto de brigadas: las tres estrategias con los mismos casos</h3>
+      <p class="nota">Promedio de cada grupo de casos.</p>
+      <div class="tabla-deslizable"><table class="tabla" id="tabla-estrategias"></table></div>
+      <p id="texto-hungaro"></p>
+      <img class="grafica" src="img/estrategias_metricas.png"
+           alt="Cuatro gráficas de barras que comparan la más cercana, voraz y húngaro: brigadas pedidas que se mandan, incendios con al menos una brigada, primera llegada a incendios graves y graves atendidos en 30 minutos o menos.">
+
+      <h3>4.3 Tiempo de cálculo</h3>
+      <div class="tabla-deslizable"><table class="tabla" id="tabla-tiempos-reparto"></table></div>
+      <img class="grafica" src="img/tiempo_reparto.png"
+           alt="Gráfica en escala logarítmica del tiempo de cálculo de las tres estrategias de 5 a 320 incendios: con 320 incendios, voraz tarda 69 ms, la más cercana 139 ms y el húngaro 409 ms.">
+      <div class="tabla-deslizable"><table class="tabla" id="tabla-tiempos-base"></table></div>
+      <img class="grafica" src="img/tiempo_algoritmo_base.png"
+           alt="Gráfica en escala logarítmica del tiempo de DBSCAN y de las reglas con muestras de los datos reales: con todos los datos, DBSCAN tarda 300 ms y las reglas 436 ms.">
+    </section>
+
+    <!-- 5 ---------------------------------------------------------------- -->
+    <section class="tarjeta" id="conclusiones">
+      <h2>5. Comparación y conclusiones</h2>
+      <ol>
+        <li>
+          <strong>El húngaro conviene para repartir brigadas.</strong> Nunca tiene más costo que las otras dos
+          estrategias en ninguno de los casos (la prueba <code>pruebas/probar_evaluacion.py</code> lo comprueba),
+          es mejor que el voraz en la mayoría y llega antes a los incendios graves. Tarda más (crece como n<sup>2.3</sup>
+          contra n<sup>2</sup>), pero con 320 incendios a la vez sigue tardando menos de medio segundo, y un día real
+          tiene a lo más 6.
+        </li>
+        <li>
+          <strong>El voraz es una buena aproximación.</strong> Manda las mismas brigadas que el húngaro y su costo
+          queda muy cerca; empata en los días más sencillos. Es el más rápido y el más fácil de explicar, así que es
+          una alternativa razonable si no se puede usar el húngaro.
+        </li>
+        <li>
+          <strong>La más cercana no conviene.</strong> Manda una sola brigada por incendio aunque haya brigadas libres,
+          así que cubre menos de la mitad de lo que piden los incendios. Lo único en lo que sale mejor es en
+          "incendios con al menos una brigada", justamente porque reparte de a una sin mirar la gravedad; a cambio,
+          los incendios graves reciben menos brigadas de las que necesitan.
+        </li>
+        <li>
+          <strong>Con escasez extrema ninguna estrategia alcanza.</strong> Con 20 incendios a la vez y 12 brigadas
+          terrestres solo se cubre una cuarta parte de lo pedido: el límite son los recursos, no el algoritmo.
+          En esa situación el húngaro y el voraz <strong>concentran</strong> las brigadas en los incendios graves y dejan
+          a muchos bajos y medios sin ninguna, mientras que la más cercana pone una en cada incendio. Cuál conviene es una
+          decisión de política: si lo primero fuera que ningún incendio quede solo, habría que cambiar el costo del húngaro
+          (por ejemplo, castigar más la primera brigada que falta), no el algoritmo.
+        </li>
+        <li>
+          <strong>El algoritmo base funciona y es rápido, con límites claros.</strong> DBSCAN agrupa los datos de dos años
+          en 0.3 s. Las reglas aciertan el nivel a uno o menos de distancia en 93 de cada 100 incendios de 2025 y casi
+          nunca llaman bajo a un crítico; la referencia que solo cuenta puntos acierta más el nivel exacto, pero se equivoca
+          con más críticos, que es el error más costoso. Decidir si un incendio es real es lo más difícil
+          (precisión 0.33), en parte porque la Comisión Nacional Forestal no registra todos los incendios.
+        </li>
+      </ol>
+      <p class="nota">
+        Limitaciones: las bases y la tabla de respuesta son supuestos del equipo; los tiempos son de un vehículo sin tráfico;
+        no hay datos de clima; la prueba con personas (E5 del plan de evaluación) no se hizo.
+      </p>
+    </section>
+
+    <!-- 6 ---------------------------------------------------------------- -->
+    <section class="tarjeta" id="enlaces">
+      <h2>6. Enlaces</h2>
+      <ul>
+        <li><strong>Repositorio:</strong> <a href="https://github.com/Souls-Nao/Proyecto-Final-Vigia-Jalisco">github.com/Souls-Nao/Proyecto-Final-Vigia-Jalisco</a></li>
+        <li><strong>Despliegue (este sitio):</strong> <a href="https://souls-nao.github.io/Proyecto-Final-Vigia-Jalisco/web/index.html">souls-nao.github.io/Proyecto-Final-Vigia-Jalisco</a></li>
+        <li><strong>Reporte final:</strong> <a href="https://github.com/Souls-Nao/Proyecto-Final-Vigia-Jalisco/blob/main/entregables/final/reporte_final.pdf">entregables/final/reporte_final.pdf</a></li>
+        <li><strong>Presentación final:</strong> <a href="https://github.com/Souls-Nao/Proyecto-Final-Vigia-Jalisco/blob/main/entregables/final/presentacion_final.pdf">entregables/final/presentacion_final.pdf</a></li>
+        <li><strong>Probar el reparto:</strong> <a href="plan.html">Plan de ataque</a> · <strong>Probar las reglas:</strong> <a href="probar.html">Probar clasificación</a> · <strong>Ver los incendios:</strong> <a href="index.html">Mapa</a></li>
+      </ul>
+    </section>
+
+    <!-- 7 ---------------------------------------------------------------- -->
+    <section class="tarjeta" id="evidencias">
+      <h2>7. Evidencias del desarrollo</h2>
+      <h3>Cómo avanzamos</h3>
+      <div class="tabla-deslizable">
+        <table class="tabla">
+          <tr><th>Fechas</th><th>Avance</th><th>Evidencia</th></tr>
+          <tr><td>Octubre</td><td>Planteamiento del problema y objetivos</td><td><code>docs/01_planteamiento_y_objetivos.md</code></td></tr>
+          <tr><td>12 al 15 nov</td><td>Datos del Sistema de Información de Incendios para la Gestión de Recursos (FIRMS), la Comisión Nacional Forestal (CONAFOR), el Instituto Nacional de Estadística y Geografía (INEGI) y la Comisión Nacional para el Conocimiento y Uso de la Biodiversidad (CONABIO); DBSCAN; variables; reglas; mapa</td><td>Scripts 01 a 07 y <code>web/index.html</code></td></tr>
+          <tr><td>16 al 19 nov</td><td>Checkpoint 1: algoritmo base y su complejidad medida</td><td><code>entregables/checkpoint-1/</code> y <code>scripts/medir_agrupamiento.py</code></td></tr>
+          <tr><td>16 al 18 nov</td><td>Rutas con Dijkstra y reparto con tres estrategias</td><td><code>scripts/06</code>, <code>plan_ataque.py</code>, <code>web/plan.html</code></td></tr>
+          <tr><td>28 al 30 nov</td><td>Evaluación final, gráficas, esta página, reporte y presentación</td><td><code>scripts/08</code> y <code>09</code>, <code>entregables/final/</code></td></tr>
+        </table>
+      </div>
+      <h3>Pruebas automáticas</h3>
+      <ul>
+        <li><code>pruebas/probar_agrupamiento.py</code>: DBSCAN con 6 puntos hechos a mano (el mismo lugar un mes después es otro incendio).</li>
+        <li><code>pruebas/probar_clasificacion.py</code>: 15 incendios inventados que recorren cada regla.</li>
+        <li><code>pruebas/probar_plan.py</code>: el reparto con un caso calculado a mano, igual en Python y en el navegador.</li>
+        <li><code>pruebas/probar_evaluacion.py</code>: el costo del plan calculado a mano y que el húngaro nunca pierda.</li>
+      </ul>
+      <h3>Historial de cambios</h3>
+      <p>
+        Cada integrante sube su parte el día que la termina. El historial completo está en
+        <a href="https://github.com/Souls-Nao/Proyecto-Final-Vigia-Jalisco/commits/main">GitHub (commits)</a>
+        y las decisiones con su motivo, en la <a href="https://github.com/Souls-Nao/Proyecto-Final-Vigia-Jalisco/blob/main/BITACORA.md">bitácora</a>.
+        Los cambios más recientes:
+      </p>
+      <div class="tabla-deslizable"><table class="tabla" id="tabla-commits"></table></div>
+    </section>
+
+  </main>
+
+  <footer class="pie">
+    Proyecto académico del equipo Brigada Binaria. <strong>No sustituye a los sistemas oficiales</strong>
+    de la Comisión Nacional Forestal (CONAFOR), la Secretaría de Medio Ambiente y Desarrollo Territorial del Gobierno de Jalisco (SEMADET) ni la Unidad Estatal de Protección Civil y Bomberos de Jalisco, y no emite alertas. Ante un incendio, llama al 911.
+  </footer>
+
+  <script src="js/comun.js"></script>
+  <script src="js/resultados.js"></script>
+</body>
+</html>

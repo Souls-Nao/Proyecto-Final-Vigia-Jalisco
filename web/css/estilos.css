@@ -1,5 +1,5 @@
 /*
-  estilos.css · Estilos compartidos por todas las páginas de Vigía Jalisco (versión 6)
+  estilos.css · Estilos compartidos por todas las páginas de Vigía Jalisco (versión 7)
   Qué hace: define colores, tipografía, el encabezado con el menú, el recuadro de ayuda,
             las tarjetas de texto, las tablas, los avisos, el mapa, la leyenda y el pie de página.
   Lo usan:  todas las páginas de web/ con <link rel="stylesheet" href="css/estilos.css">
@@ -137,6 +137,34 @@ h2 {
 .aviso-construccion {
   color: var(--texto-suave);
   font-style: italic;
+}
+
+/* ---------- Página "Resultados" ---------- */
+
+/* Índice de secciones arriba de la página */
+.indice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 0 0 16px;
+  font-size: 0.9rem;
+}
+
+/* Subtítulos dentro de una tarjeta */
+.tarjeta h3 {
+  margin: 16px 0 6px;
+  font-size: 0.95rem;
+  color: var(--verde-oscuro);
+}
+
+/* Las gráficas ocupan todo el ancho de la tarjeta y nunca se salen de ella */
+.grafica {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 10px 0 6px;
+  border: 1px solid var(--borde);
+  border-radius: 4px;
 }
 
 /* ---------- Páginas de texto (por ejemplo "Acerca de") ---------- */
